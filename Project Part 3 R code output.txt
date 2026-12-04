@@ -1,0 +1,526 @@
+> install.packages("read.csv")
+Warning message:
+package ‘read.csv’ is not available for this version of R
+
+A version of this package for your version of R might be available elsewhere,
+see the ideas at
+https://cran.r-project.org/doc/manuals/r-patched/R-admin.html#Installing-packages 
+> Retail <- read.csv("retail_store_sales.csv")
+> View(Retail)
+> names(Retail)
+ [1] "Transaction.ID"   "Customer.ID"      "Category"         "Item"            
+ [5] "Price.Per.Unit"   "Quantity"         "Total.Spent"      "Payment.Method"  
+ [9] "Location"         "Transaction.Date" "Discount.Applied"
+> dim(Retail)
+[1] 12575    11
+> summary(Retail)
+   Transaction.ID     Customer.ID         Category            Item      
+ Length   :12575   Length   :12575   Length   :12575   Length   :12575  
+ N.unique :12575   N.unique :   25   N.unique :    8   N.unique :  201  
+ N.blank  :    0   N.blank  :    0   N.blank  :    0   N.blank  : 1213  
+ Min.nchar:   11   Min.nchar:    7   Min.nchar:    4   Min.nchar:    0  
+ Max.nchar:   11   Max.nchar:    7   Max.nchar:   34   Max.nchar:   12  
+                                                                        
+                                                                        
+ Price.Per.Unit     Quantity       Total.Spent      Payment.Method       Location    
+ Min.   : 5.00   Min.   : 1.000   Min.   :  5.0   Length   :12575   Length   :12575  
+ 1st Qu.:14.00   1st Qu.: 3.000   1st Qu.: 51.0   N.unique :    3   N.unique :    2  
+ Median :23.00   Median : 6.000   Median :108.5   N.blank  :    0   N.blank  :    0  
+ Mean   :23.37   Mean   : 5.536   Mean   :129.7   Min.nchar:    4   Min.nchar:    6  
+ 3rd Qu.:33.50   3rd Qu.: 8.000   3rd Qu.:192.0   Max.nchar:   14   Max.nchar:    8  
+ Max.   :41.00   Max.   :10.000   Max.   :410.0                                      
+ NAs    :609     NAs    :604      NAs    :604                                        
+  Transaction.Date  Discount.Applied
+ Length   :12575   Length   :12575  
+ N.unique : 1114   N.unique :    3  
+ N.blank  :    0   N.blank  : 4199  
+ Min.nchar:   10   Min.nchar:    0  
+ Max.nchar:   10   Max.nchar:    5  
+                                    
+                                    
+> Retail_Sub <- subset(Retail,
++                      select = c(Price.Per.Unit,
++                                 Quantity,
++                                 Location,
++                                 Transaction.Date,
++                                 Total.Spent))
+> View(Retail_Sub)
+> colSums(is.na(Retail_Sub))
+  Price.Per.Unit         Quantity         Location Transaction.Date      Total.Spent 
+             609              604                0                0              604 
+> Retail_Sub <- na.omit(Retail_Sub)
+> dim(Retail_Sub)
+[1] 11362     5
+> Retail_Sub$Online <- ifelse(Retail_Sub$Location == "Online", 1, 0)
+> Retail_Sub$Transaction.Date <- as.Date(Retail_Sub$Transaction.Date)
+> Retail_Sub$Weekend <- ifelse(
++   weekdays(Retail_Sub$Transaction.Date) %in% c("Saturday", "Sunday"),
++   1, 0)
+> Cluster_Data <- Retail_Sub[, c("Price.Per.Unit",
++                                "Quantity",
++                                "Online",
++                                "Weekend")]
+> Cluster_Scale <- scale(Cluster_Data)
+> set.seed(123)
+> Retail_Kmeans <- kmeans(Cluster_Scale,
++                         centers = 2,
++                         nstart = 25)
+> Retail_Kmeans
+K-means clustering with 2 clusters of sizes 8084, 3278
+
+Cluster means:
+  Price.Per.Unit     Quantity       Online    Weekend
+1    0.001621680 -0.007762815 -0.006812514 -0.6367548
+2   -0.003999287  0.019144173  0.016800598  1.5703251
+
+Clustering vector:
+   1    2    3    4    5    7    9   10   11   13   14   15   17   19   21   23   24 
+   1    2    1    2    2    2    1    1    2    2    1    2    2    1    2    1    2 
+  25   27   28   29   30   31   32   34   36   37   38   39   40   41   42   43   44 
+   1    1    2    2    1    1    1    1    1    2    1    1    2    1    1    1    1 
+  45   46   47   48   49   50   51   52   53   54   55   56   57   58   59   60   61 
+   1    1    1    1    1    2    1    2    2    2    2    2    2    1    1    1    1 
+  62   63   64   65   66   67   68   69   70   71   72   73   74   75   76   77   78 
+   1    1    1    1    1    1    1    1    1    2    2    2    2    1    1    1    1 
+  79   80   81   82   83   85   86   87   88   89   90   91   92   93   94   95   96 
+   1    2    1    1    1    1    2    2    1    1    1    1    1    1    1    1    1 
+  97   98   99  100  101  102  103  104  105  106  107  108  109  110  111  112  114 
+   1    1    2    1    1    1    1    1    1    1    1    1    2    1    1    2    1 
+ 116  117  118  120  121  122  123  124  125  126  127  129  130  131  132  133  134 
+   2    2    2    1    2    1    1    2    1    1    1    1    2    1    1    1    1 
+ 135  136  137  138  141  142  143  144  145  146  147  148  149  150  151  152  153 
+   1    1    1    1    1    2    1    1    1    1    1    1    1    1    1    1    1 
+ 154  155  156  157  158  159  161  162  163  164  165  166  167  168  169  170  171 
+   2    2    1    1    1    1    1    1    1    2    2    1    1    2    1    1    1 
+ 172  173  174  175  176  177  178  179  181  182  184  185  186  187  188  189  190 
+   1    2    1    1    1    1    1    1    1    2    1    2    2    1    2    1    1 
+ 191  192  193  194  195  196  197  198  199  200  201  202  203  204  205  206  207 
+   1    2    1    1    2    1    2    2    1    2    1    1    2    1    1    1    1 
+ 208  209  210  211  212  213  214  215  216  218  219  220  221  222  223  224  225 
+   1    2    1    1    2    1    1    2    1    1    2    2    1    1    1    2    1 
+ 226  227  228  229  230  231  232  234  236  237  238  239  240  241  242  243  244 
+   1    2    1    2    1    1    2    2    1    1    1    1    1    2    2    1    1 
+ 245  246  247  249  250  251  252  253  255  256  257  258  259  261  262  263  264 
+   1    1    1    1    1    1    1    2    1    2    1    1    1    1    1    1    1 
+ 265  266  267  268  269  270  271  273  274  275  276  277  279  280  282  283  284 
+   1    1    1    1    1    2    1    2    1    2    1    2    1    1    2    1    1 
+ 285  286  287  288  289  290  291  292  295  296  297  298  299  300  301  302  303 
+   1    1    1    1    1    2    2    1    2    1    2    1    1    2    1    2    1 
+ 304  305  306  307  308  309  310  311  312  313  314  315  316  317  318  319  320 
+   1    1    1    1    1    1    2    1    1    1    2    2    1    2    1    1    1 
+ 321  322  323  324  325  326  327  328  329  330  331  332  333  335  336  337  338 
+   1    1    1    2    1    1    1    2    1    2    1    2    1    1    1    2    1 
+ 339  340  342  343  345  347  348  349  350  351  352  353  354  356  357  358  359 
+   2    1    1    1    1    1    1    1    1    2    1    1    2    1    2    1    1 
+ 360  361  362  364  365  366  367  368  369  370  371  372  373  374  376  377  378 
+   1    2    1    2    1    2    2    1    1    2    1    1    2    1    1    1    1 
+ 379  380  381  382  383  384  385  387  388  389  391  392  393  394  395  396  397 
+   1    1    1    2    1    2    1    1    2    1    2    1    1    1    2    1    2 
+ 398  399  400  401  402  403  404  405  406  407  408  409  411  412  413  414  415 
+   1    1    1    1    1    2    2    2    1    2    2    1    1    1    2    2    1 
+ 416  417  418  419  421  422  423  424  425  426  427  428  429  430  431  432  433 
+   1    1    1    1    1    1    2    1    1    1    1    2    2    1    1    1    1 
+ 434  435  437  438  439  440  441  442  443  445  446  447  448  449  450  451  453 
+   1    1    1    2    1    1    1    1    1    2    1    1    1    2    1    1    1 
+ 454  455  456  457  458  459  460  463  465  466  467  468  469  470  471  472  474 
+   1    1    1    1    1    2    1    1    2    2    1    1    1    1    2    2    1 
+ 475  476  477  478  479  480  481  482  483  484  485  486  487  488  489  490  491 
+   1    1    2    2    2    1    2    1    2    2    1    1    1    1    1    1    1 
+ 492  493  495  496  497  498  499  500  501  503  504  505  506  507  508  509  510 
+   1    1    2    1    2    1    1    1    1    1    1    1    1    2    1    2    1 
+ 511  512  513  514  515  516  517  518  519  520  521  522  523  524  525  526  528 
+   1    1    2    1    1    1    2    1    1    1    1    1    2    2    1    2    2 
+ 529  530  531  532  533  534  535  536  537  539  540  541  542  544  545  546  547 
+   1    1    1    2    1    1    2    1    1    2    1    1    1    2    1    1    1 
+ 548  549  550  551  552  554  555  556  557  558  559  560  561  562  563  564  565 
+   2    1    2    1    1    1    1    1    1    1    1    1    1    1    1    1    2 
+ 566  567  568  569  571  572  573  574  575  576  577  578  579  580  581  582  583 
+   1    1    2    2    2    1    1    1    1    1    1    1    2    1    1    2    1 
+ 584  585  586  587  588  589  590  591  592  593  594  596  597  598  599  600  601 
+   1    1    1    2    2    1    2    1    1    1    1    1    1    1    1    1    1 
+ 602  603  604  605  606  607  608  609  610  611  612  613  614  615  616  617  618 
+   1    1    1    2    1    2    1    2    2    1    2    2    1    1    1    1    1 
+ 619  620  621  622  623  624  625  626  627  629  630  631  633  634  635  636  637 
+   2    1    1    1    1    2    1    1    2    2    2    1    1    1    1    2    1 
+ 638  639  640  641  642  643  644  645  646  647  648  649  650  651  652  653  654 
+   1    2    1    1    1    2    2    2    2    1    1    1    1    1    1    2    2 
+ 655  656  657  658  659  660  661  662  663  664  665  666  668  670  671  672  673 
+   1    1    1    1    1    1    1    1    1    1    2    2    1    1    1    2    1 
+ 674  675  676  677  678  679  680  681  682  683  684  685  686  687  688  689  690 
+   1    1    2    1    1    1    1    1    1    1    2    2    1    1    1    2    1 
+ 691  692  693  694  695  696  697  698  699  702  703  704  705  706  707  708  709 
+   1    1    1    2    2    1    2    1    1    1    1    2    1    2    2    2    1 
+ 710  711  712  714  715  716  717  718  719  720  721  722  723  724  725  726  727 
+   1    1    1    1    2    1    2    1    1    2    1    2    1    1    1    1    1 
+ 728  729  730  732  733  734  735  736  737  738  739  740  741  742  743  744  745 
+   1    1    2    2    1    1    1    1    1    1    1    2    1    1    1    2    1 
+ 746  747  748  749  750  751  752  753  754  755  756  757  758  759  760  761  762 
+   1    1    1    2    1    2    2    1    1    2    2    1    1    1    1    1    1 
+ 763  764  765  766  767  768  769  770  771  772  773  774  775  776  777  778  779 
+   1    1    2    1    2    2    1    1    2    1    1    1    1    1    1    1    1 
+ 780  781  782  783  784  786  787  788  789  790  791  792  793  794  795  796  797 
+   1    2    2    1    2    1    2    1    2    2    1    1    1    1    1    1    1 
+ 798  799  800  801  802  804  805  807  808  809  810  811  812  813  815  816  817 
+   2    2    1    1    2    1    1    1    1    2    1    1    1    1    1    2    2 
+ 818  819  820  822  823  824  825  826  827  828  829  831  832  833  834  835  836 
+   1    2    2    2    1    1    2    1    1    2    2    1    2    2    1    1    1 
+ 837  839  840  841  842  843  844  845  846  847  848  849  850  852  854  855  857 
+   1    1    1    2    2    2    2    1    2    1    1    1    1    1    1    1    2 
+ 858  859  860  861  862  863  864  866  867  868  869  870  872  873  874  876  877 
+   1    1    2    1    1    1    2    1    1    1    1    2    1    1    1    1    1 
+ 878  879  880  881  882  883  884  885  887  888  889  890  891  892  894  895  896 
+   1    1    1    2    1    1    1    1    1    1    1    1    1    1    2    1    2 
+ 897  898  899  900  901  902  903  905  906  907  908  909  910  911  912  913  914 
+   2    1    1    1    1    2    2    2    1    1    1    1    1    1    1    2    1 
+ 915  916  917  918  919  920  922  923  924  925  927  928  929  930  932  933  934 
+   1    1    2    1    1    1    2    1    1    1    1    1    1    1    1    2    2 
+ 935  936  937  938  939  940  941  942  943  944  945  946  947  949  950  952  954 
+   1    1    2    2    1    2    1    1    1    1    1    2    2    2    1    1    2 
+ 956  958  959  960  961  962  963  964  965  968  969  970  972  973  974  975  976 
+   1    1    1    1    2    1    1    1    1    1    1    1    1    1    1    2    2 
+ 977  978  979  980  981  982  983  984  986  988  989  991  992  993  994  995  996 
+   1    1    2    1    1    1    1    1    2    1    1    1    1    1    1    1    1 
+ 997  998  999 1000 1001 1002 1003 1004 1005 1006 1007 1008 1009 1011 1012 1013 1015 
+   1    2    1    2    1    1    1    1    1    1    1    2    1    1    2    1    1 
+1016 1017 1018 1019 1020 1021 1022 1023 1024 1025 1026 1027 1028 1029 1030 1031 1032 
+   1    2    2    1    1    1    1    1    1    2    1    2    1    1    1    2    1 
+1033 1035 1036 1037 1038 1039 1040 1041 1042 1043 1044 1045 1047 1048 1049 1050 1051 
+   1    2    1    2    2    1    1    1    1    1    1    1    1    1    1    2    1 
+1052 1053 1054 1055 1056 1057 1058 1059 1060 1061 1062 1063 1065 1066 1067 1068 1069 
+   2    1    1    2    1    2    2    1    1    2    1    1    1    1    1    1    2 
+1070 1071 1073 1074 1075 1076 1077 1078 1079 1080 1081 1082 1083 1084 1087 1088 1089 
+   1    1    1    2    2    2    1    1    1    1    1    1    2    1    1    2    1 
+1090 1091 1092 1093 1094 1095 1096 1097 1098 1099 1100 1101 1102 1103 
+   1    1    1    1    1    1    2    1    1    2    2    2    1    1 
+ [ reached 'max' / getOption("max.print") -- omitted 10362 entries ]
+
+Within cluster sum of squares by cluster:
+[1] 24311.285  9768.652
+ (between_SS / total_SS =  25.0 %)
+
+Available components:
+
+[1] "cluster"      "centers"      "totss"        "withinss"     "tot.withinss"
+[6] "betweenss"    "size"         "iter"         "ifault"      
+> #number of observations
+> Retail_Kmeans$size
+[1] 8084 3278
+> #cluster centroids
+> Retail_Kmeans$centers
+  Price.Per.Unit     Quantity       Online    Weekend
+1    0.001621680 -0.007762815 -0.006812514 -0.6367548
+2   -0.003999287  0.019144173  0.016800598  1.5703251
+> aggregate(Cluster_Data,
++           by = list(Cluster = Retail_Kmeans$cluster),
++           FUN = mean)
+  Cluster Price.Per.Unit Quantity    Online Weekend
+1       1       23.37426 5.512865 0.5022266       0
+2       2       23.31391 5.589689 0.5140329       1
+> Retail_Sub$Cluster <- Retail_Kmeans$cluster
+> Cluster1 <- subset(Retail_Sub, Cluster == 1)
+> Cluster2 <- subset(Retail_Sub, Cluster == 2)
+> View(Cluster1)
+> View(Cluster2)
+> nrow(Cluster1)
+[1] 8084
+> nrow(Cluster2)
+[1] 3278
+> tapply(Retail_Sub$Price.Per.Unit,
++        Retail_Sub$Cluster, mean)
+       1        2 
+23.37426 23.31391 
+> tapply(Retail_Sub$Quantity,
++        Retail_Sub$Cluster, mean)
+       1        2 
+5.512865 5.589689 
+> tapply(Retail_Sub$Total.Spent,
++        Retail_Sub$Cluster, mean)
+       1        2 
+129.1971 130.7410 
+> table(Retail_Sub$Cluster, Retail_Sub$Location)
+   
+    In-store Online
+  1     4024   4060
+  2     1593   1685
+> table(Retail_Sub$Cluster, Retail_Sub$Weekend)
+   
+       0    1
+  1 8084    0
+  2    0 3278
+> plot(Retail_Sub$Price.Per.Unit,
++      Retail_Sub$Quantity,
++      col = c("orange2","orchid3")[Retail_Sub$Cluster],
++      pch = 19,
++      main = "Retail Transaction Clusters",
++      xlab = "Price Per Unit ($)",
++      ylab = "Quantity Purchased")
+> legend("topright",
++        legend = c("Cluster 1", "Cluster 2"),
++        col = c("orange2","orchid3"),
++        pch = 19)
+> Model_Data <- Cluster1
+> set.seed(123)
+> Train <- sample(1:nrow(Model_Data),
++                       size = floor(0.70 * nrow(Model_Data)))
+> Training <- Model_Data[Train, ]
+> Testing <- Model_Data[-Train, ]
+> Model <- lm(Total.Spent ~ Quantity + Online + Weekend,
++             data = Training)
+> summary(Model)
+
+Call:
+lm(formula = Total.Spent ~ Quantity + Online + Weekend, data = Training)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-185.466  -37.034   -1.268   40.333  175.722 
+
+Coefficients: (1 not defined because of singularities)
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  -0.8648     2.1240  -0.407    0.684    
+Quantity     23.6331     0.3119  75.772   <2e-16 ***
+Online       -1.1884     1.7754  -0.669    0.503    
+Weekend           NA         NA      NA       NA    
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 66.76 on 5655 degrees of freedom
+Multiple R-squared:  0.5038,	Adjusted R-squared:  0.5036 
+F-statistic:  2871 on 2 and 5655 DF,  p-value: < 2.2e-16
+
+> Predicted <- predict(Model, newdata = Testing)
+> head(Predicted)
+        9        10        23        25        30        31 
+ 22.76825  68.84597 164.56675  45.21289 117.30058 234.27756 
+> sqrt(mean((Testing$Total.Spent - Predicted)^2))
+[1] 65.80829
+> mean(Testing$Total.Spent)
+[1] 128.1733
+> colors()
+  [1] "white"                "aliceblue"            "antiquewhite"        
+  [4] "antiquewhite1"        "antiquewhite2"        "antiquewhite3"       
+  [7] "antiquewhite4"        "aquamarine"           "aquamarine1"         
+ [10] "aquamarine2"          "aquamarine3"          "aquamarine4"         
+ [13] "azure"                "azure1"               "azure2"              
+ [16] "azure3"               "azure4"               "beige"               
+ [19] "bisque"               "bisque1"              "bisque2"             
+ [22] "bisque3"              "bisque4"              "black"               
+ [25] "blanchedalmond"       "blue"                 "blue1"               
+ [28] "blue2"                "blue3"                "blue4"               
+ [31] "blueviolet"           "brown"                "brown1"              
+ [34] "brown2"               "brown3"               "brown4"              
+ [37] "burlywood"            "burlywood1"           "burlywood2"          
+ [40] "burlywood3"           "burlywood4"           "cadetblue"           
+ [43] "cadetblue1"           "cadetblue2"           "cadetblue3"          
+ [46] "cadetblue4"           "chartreuse"           "chartreuse1"         
+ [49] "chartreuse2"          "chartreuse3"          "chartreuse4"         
+ [52] "chocolate"            "chocolate1"           "chocolate2"          
+ [55] "chocolate3"           "chocolate4"           "coral"               
+ [58] "coral1"               "coral2"               "coral3"              
+ [61] "coral4"               "cornflowerblue"       "cornsilk"            
+ [64] "cornsilk1"            "cornsilk2"            "cornsilk3"           
+ [67] "cornsilk4"            "cyan"                 "cyan1"               
+ [70] "cyan2"                "cyan3"                "cyan4"               
+ [73] "darkblue"             "darkcyan"             "darkgoldenrod"       
+ [76] "darkgoldenrod1"       "darkgoldenrod2"       "darkgoldenrod3"      
+ [79] "darkgoldenrod4"       "darkgray"             "darkgreen"           
+ [82] "darkgrey"             "darkkhaki"            "darkmagenta"         
+ [85] "darkolivegreen"       "darkolivegreen1"      "darkolivegreen2"     
+ [88] "darkolivegreen3"      "darkolivegreen4"      "darkorange"          
+ [91] "darkorange1"          "darkorange2"          "darkorange3"         
+ [94] "darkorange4"          "darkorchid"           "darkorchid1"         
+ [97] "darkorchid2"          "darkorchid3"          "darkorchid4"         
+[100] "darkred"              "darksalmon"           "darkseagreen"        
+[103] "darkseagreen1"        "darkseagreen2"        "darkseagreen3"       
+[106] "darkseagreen4"        "darkslateblue"        "darkslategray"       
+[109] "darkslategray1"       "darkslategray2"       "darkslategray3"      
+[112] "darkslategray4"       "darkslategrey"        "darkturquoise"       
+[115] "darkviolet"           "deeppink"             "deeppink1"           
+[118] "deeppink2"            "deeppink3"            "deeppink4"           
+[121] "deepskyblue"          "deepskyblue1"         "deepskyblue2"        
+[124] "deepskyblue3"         "deepskyblue4"         "dimgray"             
+[127] "dimgrey"              "dodgerblue"           "dodgerblue1"         
+[130] "dodgerblue2"          "dodgerblue3"          "dodgerblue4"         
+[133] "firebrick"            "firebrick1"           "firebrick2"          
+[136] "firebrick3"           "firebrick4"           "floralwhite"         
+[139] "forestgreen"          "gainsboro"            "ghostwhite"          
+[142] "gold"                 "gold1"                "gold2"               
+[145] "gold3"                "gold4"                "goldenrod"           
+[148] "goldenrod1"           "goldenrod2"           "goldenrod3"          
+[151] "goldenrod4"           "gray"                 "gray0"               
+[154] "gray1"                "gray2"                "gray3"               
+[157] "gray4"                "gray5"                "gray6"               
+[160] "gray7"                "gray8"                "gray9"               
+[163] "gray10"               "gray11"               "gray12"              
+[166] "gray13"               "gray14"               "gray15"              
+[169] "gray16"               "gray17"               "gray18"              
+[172] "gray19"               "gray20"               "gray21"              
+[175] "gray22"               "gray23"               "gray24"              
+[178] "gray25"               "gray26"               "gray27"              
+[181] "gray28"               "gray29"               "gray30"              
+[184] "gray31"               "gray32"               "gray33"              
+[187] "gray34"               "gray35"               "gray36"              
+[190] "gray37"               "gray38"               "gray39"              
+[193] "gray40"               "gray41"               "gray42"              
+[196] "gray43"               "gray44"               "gray45"              
+[199] "gray46"               "gray47"               "gray48"              
+[202] "gray49"               "gray50"               "gray51"              
+[205] "gray52"               "gray53"               "gray54"              
+[208] "gray55"               "gray56"               "gray57"              
+[211] "gray58"               "gray59"               "gray60"              
+[214] "gray61"               "gray62"               "gray63"              
+[217] "gray64"               "gray65"               "gray66"              
+[220] "gray67"               "gray68"               "gray69"              
+[223] "gray70"               "gray71"               "gray72"              
+[226] "gray73"               "gray74"               "gray75"              
+[229] "gray76"               "gray77"               "gray78"              
+[232] "gray79"               "gray80"               "gray81"              
+[235] "gray82"               "gray83"               "gray84"              
+[238] "gray85"               "gray86"               "gray87"              
+[241] "gray88"               "gray89"               "gray90"              
+[244] "gray91"               "gray92"               "gray93"              
+[247] "gray94"               "gray95"               "gray96"              
+[250] "gray97"               "gray98"               "gray99"              
+[253] "gray100"              "green"                "green1"              
+[256] "green2"               "green3"               "green4"              
+[259] "greenyellow"          "grey"                 "grey0"               
+[262] "grey1"                "grey2"                "grey3"               
+[265] "grey4"                "grey5"                "grey6"               
+[268] "grey7"                "grey8"                "grey9"               
+[271] "grey10"               "grey11"               "grey12"              
+[274] "grey13"               "grey14"               "grey15"              
+[277] "grey16"               "grey17"               "grey18"              
+[280] "grey19"               "grey20"               "grey21"              
+[283] "grey22"               "grey23"               "grey24"              
+[286] "grey25"               "grey26"               "grey27"              
+[289] "grey28"               "grey29"               "grey30"              
+[292] "grey31"               "grey32"               "grey33"              
+[295] "grey34"               "grey35"               "grey36"              
+[298] "grey37"               "grey38"               "grey39"              
+[301] "grey40"               "grey41"               "grey42"              
+[304] "grey43"               "grey44"               "grey45"              
+[307] "grey46"               "grey47"               "grey48"              
+[310] "grey49"               "grey50"               "grey51"              
+[313] "grey52"               "grey53"               "grey54"              
+[316] "grey55"               "grey56"               "grey57"              
+[319] "grey58"               "grey59"               "grey60"              
+[322] "grey61"               "grey62"               "grey63"              
+[325] "grey64"               "grey65"               "grey66"              
+[328] "grey67"               "grey68"               "grey69"              
+[331] "grey70"               "grey71"               "grey72"              
+[334] "grey73"               "grey74"               "grey75"              
+[337] "grey76"               "grey77"               "grey78"              
+[340] "grey79"               "grey80"               "grey81"              
+[343] "grey82"               "grey83"               "grey84"              
+[346] "grey85"               "grey86"               "grey87"              
+[349] "grey88"               "grey89"               "grey90"              
+[352] "grey91"               "grey92"               "grey93"              
+[355] "grey94"               "grey95"               "grey96"              
+[358] "grey97"               "grey98"               "grey99"              
+[361] "grey100"              "honeydew"             "honeydew1"           
+[364] "honeydew2"            "honeydew3"            "honeydew4"           
+[367] "hotpink"              "hotpink1"             "hotpink2"            
+[370] "hotpink3"             "hotpink4"             "indianred"           
+[373] "indianred1"           "indianred2"           "indianred3"          
+[376] "indianred4"           "ivory"                "ivory1"              
+[379] "ivory2"               "ivory3"               "ivory4"              
+[382] "khaki"                "khaki1"               "khaki2"              
+[385] "khaki3"               "khaki4"               "lavender"            
+[388] "lavenderblush"        "lavenderblush1"       "lavenderblush2"      
+[391] "lavenderblush3"       "lavenderblush4"       "lawngreen"           
+[394] "lemonchiffon"         "lemonchiffon1"        "lemonchiffon2"       
+[397] "lemonchiffon3"        "lemonchiffon4"        "lightblue"           
+[400] "lightblue1"           "lightblue2"           "lightblue3"          
+[403] "lightblue4"           "lightcoral"           "lightcyan"           
+[406] "lightcyan1"           "lightcyan2"           "lightcyan3"          
+[409] "lightcyan4"           "lightgoldenrod"       "lightgoldenrod1"     
+[412] "lightgoldenrod2"      "lightgoldenrod3"      "lightgoldenrod4"     
+[415] "lightgoldenrodyellow" "lightgray"            "lightgreen"          
+[418] "lightgrey"            "lightpink"            "lightpink1"          
+[421] "lightpink2"           "lightpink3"           "lightpink4"          
+[424] "lightsalmon"          "lightsalmon1"         "lightsalmon2"        
+[427] "lightsalmon3"         "lightsalmon4"         "lightseagreen"       
+[430] "lightskyblue"         "lightskyblue1"        "lightskyblue2"       
+[433] "lightskyblue3"        "lightskyblue4"        "lightslateblue"      
+[436] "lightslategray"       "lightslategrey"       "lightsteelblue"      
+[439] "lightsteelblue1"      "lightsteelblue2"      "lightsteelblue3"     
+[442] "lightsteelblue4"      "lightyellow"          "lightyellow1"        
+[445] "lightyellow2"         "lightyellow3"         "lightyellow4"        
+[448] "limegreen"            "linen"                "magenta"             
+[451] "magenta1"             "magenta2"             "magenta3"            
+[454] "magenta4"             "maroon"               "maroon1"             
+[457] "maroon2"              "maroon3"              "maroon4"             
+[460] "mediumaquamarine"     "mediumblue"           "mediumorchid"        
+[463] "mediumorchid1"        "mediumorchid2"        "mediumorchid3"       
+[466] "mediumorchid4"        "mediumpurple"         "mediumpurple1"       
+[469] "mediumpurple2"        "mediumpurple3"        "mediumpurple4"       
+[472] "mediumseagreen"       "mediumslateblue"      "mediumspringgreen"   
+[475] "mediumturquoise"      "mediumvioletred"      "midnightblue"        
+[478] "mintcream"            "mistyrose"            "mistyrose1"          
+[481] "mistyrose2"           "mistyrose3"           "mistyrose4"          
+[484] "moccasin"             "navajowhite"          "navajowhite1"        
+[487] "navajowhite2"         "navajowhite3"         "navajowhite4"        
+[490] "navy"                 "navyblue"             "oldlace"             
+[493] "olivedrab"            "olivedrab1"           "olivedrab2"          
+[496] "olivedrab3"           "olivedrab4"           "orange"              
+[499] "orange1"              "orange2"              "orange3"             
+[502] "orange4"              "orangered"            "orangered1"          
+[505] "orangered2"           "orangered3"           "orangered4"          
+[508] "orchid"               "orchid1"              "orchid2"             
+[511] "orchid3"              "orchid4"              "palegoldenrod"       
+[514] "palegreen"            "palegreen1"           "palegreen2"          
+[517] "palegreen3"           "palegreen4"           "paleturquoise"       
+[520] "paleturquoise1"       "paleturquoise2"       "paleturquoise3"      
+[523] "paleturquoise4"       "palevioletred"        "palevioletred1"      
+[526] "palevioletred2"       "palevioletred3"       "palevioletred4"      
+[529] "papayawhip"           "peachpuff"            "peachpuff1"          
+[532] "peachpuff2"           "peachpuff3"           "peachpuff4"          
+[535] "peru"                 "pink"                 "pink1"               
+[538] "pink2"                "pink3"                "pink4"               
+[541] "plum"                 "plum1"                "plum2"               
+[544] "plum3"                "plum4"                "powderblue"          
+[547] "purple"               "purple1"              "purple2"             
+[550] "purple3"              "purple4"              "red"                 
+[553] "red1"                 "red2"                 "red3"                
+[556] "red4"                 "rosybrown"            "rosybrown1"          
+[559] "rosybrown2"           "rosybrown3"           "rosybrown4"          
+[562] "royalblue"            "royalblue1"           "royalblue2"          
+[565] "royalblue3"           "royalblue4"           "saddlebrown"         
+[568] "salmon"               "salmon1"              "salmon2"             
+[571] "salmon3"              "salmon4"              "sandybrown"          
+[574] "seagreen"             "seagreen1"            "seagreen2"           
+[577] "seagreen3"            "seagreen4"            "seashell"            
+[580] "seashell1"            "seashell2"            "seashell3"           
+[583] "seashell4"            "sienna"               "sienna1"             
+[586] "sienna2"              "sienna3"              "sienna4"             
+[589] "skyblue"              "skyblue1"             "skyblue2"            
+[592] "skyblue3"             "skyblue4"             "slateblue"           
+[595] "slateblue1"           "slateblue2"           "slateblue3"          
+[598] "slateblue4"           "slategray"            "slategray1"          
+[601] "slategray2"           "slategray3"           "slategray4"          
+[604] "slategrey"            "snow"                 "snow1"               
+[607] "snow2"                "snow3"                "snow4"               
+[610] "springgreen"          "springgreen1"         "springgreen2"        
+[613] "springgreen3"         "springgreen4"         "steelblue"           
+[616] "steelblue1"           "steelblue2"           "steelblue3"          
+[619] "steelblue4"           "tan"                  "tan1"                
+[622] "tan2"                 "tan3"                 "tan4"                
+[625] "thistle"              "thistle1"             "thistle2"            
+[628] "thistle3"             "thistle4"             "tomato"              
+[631] "tomato1"              "tomato2"              "tomato3"             
+[634] "tomato4"              "turquoise"            "turquoise1"          
+[637] "turquoise2"           "turquoise3"           "turquoise4"          
+[640] "violet"               "violetred"            "violetred1"          
+[643] "violetred2"           "violetred3"           "violetred4"          
+[646] "wheat"                "wheat1"               "wheat2"              
+[649] "wheat3"               "wheat4"               "whitesmoke"          
+[652] "yellow"               "yellow1"              "yellow2"             
+[655] "yellow3"              "yellow4"              "yellowgreen"         
+> plot(Testing$Total.Spent,
++      Predicted,
++      main = "Actual vs. Predicted Spending",
++      xlab = "Actual Total Spending ($)",
++      ylab = "Predicted Total Spending ($)",
++      col = "bisque4",
++      pch = 19)
+> abline(0, 1, col = "deeppink", lwd = 2)
